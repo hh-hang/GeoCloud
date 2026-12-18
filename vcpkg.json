@@ -1,0 +1,34 @@
+{
+  "name": "geocloud",
+  "builtin-baseline": "5bf801a69decf3c2c39c24fcc332e2715351e306",
+  "dependencies": [
+    "draco",
+    {
+      "name": "freetype",
+      "default-features": false
+    },
+    {
+      "name": "gdal",
+      "default-features": false
+    },
+    "geographiclib",
+    {
+      "name": "libdatachannel",
+      "features": [
+        "srtp",
+        "ws"
+      ]
+    },
+    "nlohmann-json",
+    "vsg",
+    {
+      "name": "vsgxchange",
+      "features": [
+        "assimp",
+        "freetype",
+        "gdal"
+      ]
+    },
+    "vulkan"
+  ]
+}

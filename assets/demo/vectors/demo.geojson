@@ -1,0 +1,52 @@
+{
+  "type": "FeatureCollection",
+  "name": "geo96-demo-vectors",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "demo-point",
+      "properties": { "name": "\u957f\u6c99\u70b9" },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [112.940, 28.230]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "demo-line",
+      "properties": { "name": "demo-line" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [112.9385, 28.2290],
+          [112.9415, 28.2310]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "demo-poly",
+      "properties": { "name": "demo-poly" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [112.9390, 28.2285],
+            [112.9410, 28.2285],
+            [112.9410, 28.2305],
+            [112.9390, 28.2305],
+            [112.9390, 28.2285]
+          ],
+          [
+            [112.9395, 28.2290],
+            [112.9405, 28.2290],
+            [112.9405, 28.2300],
+            [112.9395, 28.2300],
+            [112.9395, 28.2290]
+          ]
+        ]
+      }
+    }
+  ]
+}

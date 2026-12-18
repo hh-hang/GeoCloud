@@ -1,0 +1,82 @@
+[
+  {
+    "id": "globe",
+    "mode": "globe",
+    "title": "Cesium 影像地球",
+    "format": "Cesium ion",
+    "layers": [
+      {
+        "id": "basemap",
+        "datasetId": "cesium-ion-imagery"
+      }
+    ]
+  },
+  {
+    "id": "terrain",
+    "mode": "globe",
+    "title": "全球地形",
+    "format": "Cesium World Terrain",
+    "camera": {
+      "lon": 86.925,
+      "lat": 27.988,
+      "rangeM": 32000
+    },
+    "layers": [
+      {
+        "id": "basemap",
+        "datasetId": "cesium-ion-imagery"
+      },
+      {
+        "id": "terrain",
+        "datasetId": "cesium-world-terrain"
+      }
+    ]
+  },
+  {
+    "id": "tileset",
+    "mode": "globe",
+    "title": "3D Tiles",
+    "format": "3D Tiles",
+    "camera": {
+      "lon": -75.59668,
+      "lat": 40.03875,
+      "heightM": 94,
+      "headingDeg": 61.5,
+      "pitchDeg": -1.5,
+      "rangeM": 138
+    },
+    "clock": "2026-06-21T23:59:59Z",
+    "layers": [
+      {
+        "id": "basemap",
+        "datasetId": "cesium-ion-imagery"
+      },
+      {
+        "id": "terrain",
+        "datasetId": "cesium-world-terrain"
+      },
+      {
+        "id": "buildings",
+        "datasetId": "agi-hq",
+        "runtime": true
+      }
+    ]
+  },
+  {
+    "id": "geojson",
+    "mode": "globe",
+    "title": "矢量与标注",
+    "format": "GeoJSON",
+    "camera": {
+      "lon": 112.9304,
+      "lat": 28.2268,
+      "rangeM": 1600
+    },
+    "layers": [
+      {
+        "id": "basemap",
+        "datasetId": "cesium-ion-imagery"
+      }
+    ]
+  }
+]

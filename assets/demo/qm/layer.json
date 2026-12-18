@@ -1,0 +1,11 @@
+{
+  "tilejson": "2.1.0",
+  "format": "quantized-mesh-1.0",
+  "version": "1.0.0",
+  "scheme": "tms",
+  "projection": "EPSG:4326",
+  "tiles": ["{z}/{x}/{y}.terrain"],
+  "bounds": [112.937, 28.227, 112.943, 28.233],
+  "available": [[{"startX": 0, "startY": 0, "endX": 0, "endY": 0}]],
+  "description": "Local single-tile QM fixture for geo terrain (not global TMS)."
+}

@@ -1,0 +1,13 @@
+{
+  "name": "geocloud-demo-xyz",
+  "scheme": "xyz",
+  "format": "tif",
+  "tileSize": 256,
+  "minZoom": 13,
+  "maxZoom": 14,
+  "sampleLon": 112.94,
+  "sampleLat": 28.23,
+  "xyz": { "z": 14, "x": 13332, "y": 6851 },
+  "tms": { "z": 14, "x": 13332, "y": 9532 },
+  "bounds": [112.939, 28.227, 112.961, 28.2463]
+}

@@ -1,0 +1,17 @@
+{
+  "cesium-ion-imagery": {
+    "kind": "imagery"
+  },
+  "cesium-world-terrain": {
+    "kind": "terrain",
+    "assetId": 1
+  },
+  "agi-hq": {
+    "kind": "tileset",
+    "path": "assets/demo/agi-hq-offset.json"
+  },
+  "demo-vector": {
+    "kind": "vector",
+    "path": "assets/demo/vectors/demo.geojson"
+  }
+}

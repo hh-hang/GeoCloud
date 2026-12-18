@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GeoCloud</title>
+  <link rel="icon" href="./images/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="stylesheet" href="./shared/styles.css" />
+</head>
+<body data-connected="0">
+  <main class="workspace">
+    <aside id="workbench" class="workbench" aria-label="示例导航">
+      <header class="sidebar-header">
+        <div class="brand-group">
+          <span class="brand">GeoCloud</span>
+          <span id="mobile-active-title" class="mobile-active-title"></span>
+        </div>
+        <div class="header-right">
+          <span class="sidebar-tab">示例</span>
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="展开示例列表" aria-expanded="false" aria-controls="drawer-body">
+            <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </div>
+      </header>
+      <div id="drawer-body" class="drawer-body">
+        <div class="sidebar-search">
+          <svg class="search-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M10.4 10.4L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <input id="example-filter" type="search" placeholder="搜索示例…" autocomplete="off" spellcheck="false" aria-label="搜索示例" />
+          <button id="example-filter-clear" class="search-clear" type="button" aria-label="清除搜索" hidden>&times;</button>
+        </div>
+        <section id="list-panel" class="examples" aria-label="示例列表">
+          <nav id="example-list" class="example-list" aria-label="示例列表"></nav>
+          <p id="example-empty" class="example-empty" hidden>未找到匹配的示例</p>
+        </section>
+        <p class="workbench-status" id="example-status" role="status"></p>
+        <footer class="sidebar-footer">
+          <span id="live-state" class="live-state">等待连接</span>
+        </footer>
+      </div>
+    </aside>
+    <section class="stage" aria-label="实时渲染画面">
+      <video id="video" playsinline autoplay muted aria-label="GeoCloud 实时视频"></video>
+      <div class="stage-top-left">
+        <div class="stage-top-row" id="stage-top-row"></div>
+        <div id="example-overlay"></div>
+      </div>
+      <div id="stage-message" class="stage-message" role="status">正在连接渲染服务…</div>
+      <section id="credits" aria-label="地图署名" hidden>
+        <a class="ion-logo" href="https://cesium.com/ion/" target="_blank" rel="noopener noreferrer" hidden>
+          <img src="./images/cesium-ion-credit.png" alt="Cesium ion">
+        </a>
+        <ul class="credit-inline" hidden></ul>
+        <details class="credit-details" hidden>
+          <summary>署名</summary>
+          <ul class="credit-popover"></ul>
+        </details>
+      </section>
+    </section>
+  </main>
+  <script type="module">
+    import("./shared/app.js").catch((error) => {
+      document.getElementById("live-state").textContent = "加载失败";
+      document.getElementById("stage-message").textContent = "连接组件未能加载，请刷新网页。如果出现验证页，请重新登录。";
+      console.error("GeoCloud startup failed", error);
+    });
+  </script>
+</body>
+</html>

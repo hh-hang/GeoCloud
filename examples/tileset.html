@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Tiles · GeoCloud</title>
+  <style>
+    body { margin: 0; background: #0b0b0b; font: 13px/1.5 "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    #overlay {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      padding: 8px 10px;
+      background: #202020eb;
+      color: #f0f0f0;
+      border: 1px solid #444;
+      border-radius: 6px;
+    }
+    .layer-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .layer-buttons button, .layer-buttons input {
+      padding: 4px 8px;
+      color: #f0f0f0;
+      background: #303030;
+      border: 1px solid #555;
+      border-radius: 4px;
+    }
+    .layer-buttons button:not(:disabled) { cursor: pointer; }
+    .layer-buttons button:not(:disabled):hover { background: #424242; }
+    .layer-buttons button:disabled { opacity: 0.5; }
+    .layer-buttons label { display: inline-flex; align-items: center; gap: 4px; }
+    .layer-buttons input { width: 88px; }
+    #layer-message { margin-top: 4px; font-size: 12px; color: #b1b1b1; }
+    #layer-message:empty { display: none; }
+  </style>
+</head>
+<body>
+  <div id="map" style="height: 100vh"></div>
+  <div id="overlay">
+    <div class="layer-buttons" role="group" aria-label="3D Tiles 图层">
+      <button type="button" id="load-tileset">加载模型</button>
+      <button type="button" id="remove-tileset" disabled>移除模型</button>
+      <label>高度偏移（米）
+        <input id="tileset-height" type="number" min="-100000" max="100000" step="any" value="0" required disabled>
+      </label>
+      <button type="button" id="apply-height" disabled>应用高度</button>
+    </div>
+    <div id="layer-message" role="status"></div>
+  </div>
+  <script type="module">
+    import { Cartesian3, GeoMath, HeadingPitchRange, JulianDate, Tileset3D, Viewer } from "/web/dist/geocloud.bundle.js?v=pixels";
+
+    const sceneId = "tileset";
+    const response = await fetch("/api/examples");
+    if (!response.ok) throw new Error("无法读取示例清单");
+    const { examples } = await response.json();
+    const example = examples.find(({ id }) => id === sceneId);
+
+    const viewer = new Viewer("map", { initialScene: sceneId });
+    await viewer.init();
+
+    if (example?.clock) {
+      viewer.clock.shouldAnimate = false;
+      viewer.clock.currentTime = JulianDate.fromIso8601(example.clock);
+    }
+    const camera = example?.camera;
+    if (camera) {
+      if (camera.headingDeg != null || camera.pitchDeg != null) {
+        await viewer.camera.lookAt(
+          Cartesian3.fromDegrees(camera.lon, camera.lat, camera.heightM ?? 0),
+          new HeadingPitchRange(
+            GeoMath.toRadians(camera.headingDeg ?? 0),
+            GeoMath.toRadians(camera.pitchDeg ?? -45),
+            camera.rangeM,
+          ),
+        );
+      } else {
+        await viewer.camera.flyTo({
+          destination: Cartesian3.fromDegrees(camera.lon, camera.lat, camera.rangeM),
+        });
+      }
+    }
+
+    const layer = example?.layers?.find(({ kind, runtime }) => kind === "tileset" && runtime);
+    if (!layer) throw new Error("此示例没有可用的 3D Tiles 图层");
+    const layerId = layer.id;
+    const message = document.querySelector("#layer-message");
+    const height = document.querySelector("#tileset-height");
+    const loadButton = document.querySelector("#load-tileset");
+    const removeButton = document.querySelector("#remove-tileset");
+    const applyButton = document.querySelector("#apply-height");
+    height.disabled = !Number.isFinite(layer.heightOffsetM);
+    if (!height.disabled) height.value = String(layer.heightOffsetM);
+
+    let tileset = null;
+    let loading = false;
+    let operation = 0;
+    const errorText = {
+      "tileset-load-failed": "无法读取 3D Tiles 数据源",
+      "tileset-load-timeout": "3D Tiles 数据源请求超时",
+      "tileset-config-invalid": "3D Tiles 数据源配置无效",
+      "invalid-height-offset": "请输入 -100000 到 100000 米之间的高度",
+    };
+
+    function showError(error) {
+      message.textContent = errorText[error.message] ?? error.message;
+    }
+
+    function updateButtons() {
+      const active = Boolean(tileset);
+      loadButton.disabled = loading || active;
+      removeButton.disabled = !loading && !active;
+      applyButton.disabled = !active || height.disabled;
+    }
+
+    async function load() {
+      const current = ++operation;
+      loading = true;
+      updateButtons();
+      message.textContent = "正在加载 3D Tiles…";
+      try {
+        const next = await Tileset3D.fromLayerId(layerId);
+        await viewer.scene.primitives.add(next);
+        if (current !== operation) return;
+        tileset = next;
+        if (Number.isFinite(tileset.heightOffset)) height.value = String(tileset.heightOffset);
+        message.textContent = "已挂载 3D Tiles";
+      } catch (error) {
+        if (current === operation) showError(error);
+      } finally {
+        if (current === operation) {
+          loading = false;
+          updateButtons();
+        }
+      }
+    }
+
+    loadButton.addEventListener("click", load);
+    removeButton.addEventListener("click", async () => {
+      const current = ++operation;
+      const target = tileset;
+      loading = false;
+      tileset = null;
+      updateButtons();
+      message.textContent = "";
+      try {
+        if (target) await viewer.scene.primitives.remove(target);
+      } catch (error) {
+        if (current === operation) showError(error);
+      }
+    });
+    applyButton.addEventListener("click", async () => {
+      if (!tileset || !height.reportValidity()) return;
+      try {
+        await tileset.setHeightOffset(height.valueAsNumber);
+        message.textContent = "已应用高度偏移";
+      } catch (error) {
+        showError(error);
+      }
+    });
+
+    await load();
+  </script>
+</body>
+</html>

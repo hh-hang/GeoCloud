@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cesium 影像地球 · GeoCloud</title>
+  <style>
+    body { margin: 0; background: #0b0b0b; }
+  </style>
+</head>
+<body>
+  <div id="map" style="height: 100vh"></div>
+  <script type="module">
+    import { Viewer } from "/web/dist/geocloud.bundle.js?v=pixels";
+
+    const viewer = new Viewer("map", { initialScene: "globe" });
+    await viewer.init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MapGIS 数据转换 · GeoCloud</title>
+  <style>
+    body { margin: 0; }
+    #overlay {
+      padding: 8px;
+      background: #202020eb;
+      color: #f0f0f0;
+      border: 1px solid #444;
+      border-radius: 6px;
+      max-width: min(920px, 96vw);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .row label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+    .row button, .row select, .row input {
+      padding: 4px 8px;
+      color: #f0f0f0;
+      background: #303030;
+      border: 1px solid #555;
+      border-radius: 4px;
+    }
+    .row button:not(:disabled) { cursor: pointer; }
+    .row button:not(:disabled):hover { background: #424242; }
+    .row button:disabled { opacity: 0.5; }
+    #import-message { margin-top: 6px; font-size: 13px; white-space: pre-wrap; }
+    #import-message:empty { display: none; }
+    #import-message[data-error="true"] { color: #ffb4b4; }
+  </style>
+</head>
+<body>
+  <div id="map" style="height: 75vh" hidden></div>
+  <div id="overlay">
+    <div class="row" role="group" aria-label="矢量导入">
+      <label>数据
+        <input type="file" id="data-files" multiple
+          accept=".wp,.wl,.wt,.zip,.shp,.shx,.dbf,.prj,.geojson,.json,.gpkg,.kml,.gpx,.csv,.tab,.mif,.dxf,.sqlite" />
+      </label>
+      <label>坐标系
+        <select id="crs-preset"></select>
+      </label>
+      <label>或 PRJ
+        <input type="file" id="prj-file" accept=".prj,.PRJ" />
+      </label>
+      <button type="button" id="btn-load">加载到地球</button>
+      <label>导出
+        <select id="export-format"></select>
+      </label>
+      <button type="button" id="btn-export" disabled>导出</button>
+      <button type="button" id="btn-clear" disabled>清空</button>
+    </div>
+    <div id="import-message" role="status"></div>
+  </div>
+  <script type="module">
+    const sceneId = "vector-import";
+    let viewer = window.viewer;
+    let importId = null;
+
+    const messageEl = document.getElementById("import-message");
+    const crsSelect = document.getElementById("crs-preset");
+    const exportSelect = document.getElementById("export-format");
+    const btnLoad = document.getElementById("btn-load");
+    const btnExport = document.getElementById("btn-export");
+    const btnClear = document.getElementById("btn-clear");
+    const bridged = Boolean(viewer?.vectorImport);
+
+    function setMessage(text, isError = false) {
+      messageEl.textContent = text || "";
+      messageEl.dataset.error = String(!!isError);
+    }
+
+    async function readError(response) {
+      try {
+        const payload = await response.json();
+        return payload.error || payload.message || response.statusText;
+      } catch {
+        return response.statusText || "请求失败";
+      }
+    }
+
+    function credentials() {
+      const session = viewer?.session;
+      if (!session?.sessionId || !session?.token) throw new Error("需要已连接的 GeoCloud 会话");
+      return { sessionId: session.sessionId, token: session.token };
+    }
+
+    async function fileParts(input, field = "file") {
+      const parts = [];
+      for (const file of input.files) {
+        parts.push({
+          field,
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          buffer: await file.arrayBuffer(),
+        });
+      }
+      return parts;
+    }
+
+    async function loadPresets() {
+      if (bridged) return viewer.vectorImport.presets();
+      const response = await fetch("/api/vector-import/crs/presets");
+      if (!response.ok) throw new Error(await readError(response));
+      return response.json();
+    }
+
+    async function loadFormats() {
+      if (bridged) return viewer.vectorImport.formats();
+      const response = await fetch("/api/vector-import/formats");
+      if (!response.ok) throw new Error(await readError(response));
+      return response.json();
+    }
+
+    if (!viewer) {
+      const response = await fetch("/api/examples");
+      if (!response.ok) throw new Error("无法读取示例清单");
+      const { examples } = await response.json();
+      void examples;
+
+      const { Viewer } = await import("/web/dist/index.js");
+      viewer = new Viewer("map", { initialScene: sceneId });
+      await viewer.init();
+      document.getElementById("map").hidden = false;
+    }
+
+    try {
+      const { presets } = await loadPresets();
+      crsSelect.innerHTML = `<option value="">自动 / 未指定</option>` +
+        (presets || []).map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+    } catch (error) {
+      setMessage("坐标系预设不可用：" + error.message + "（请确认 mapgis-sidecar 已启动）", true);
+    }
+
+    try {
+      const { formats } = await loadFormats();
+      const options = [{ driver: "ESRI Shapefile", name: "ESRI Shapefile", extensions: [".shp"] }]
+        .concat((formats || []).filter((f) => f.driver !== "ESRI Shapefile"));
+      exportSelect.innerHTML = options.map((f) => {
+        const ext = (f.extensions && f.extensions[0]) || "";
+        return `<option value="${f.driver}|${ext}">${f.name}</option>`;
+      }).join("");
+    } catch {
+      exportSelect.innerHTML = `<option value="ESRI Shapefile|.shp">ESRI Shapefile</option>`;
+    }
+
+    btnLoad.addEventListener("click", async () => {
+      setMessage("正在转换并加载…");
+      btnLoad.disabled = true;
+      try {
+        const dataInput = document.getElementById("data-files");
+        if (!dataInput.files.length) throw new Error("请选择数据文件");
+        const files = await fileParts(dataInput);
+        const prjInput = document.getElementById("prj-file");
+        if (prjInput.files[0]) files.push(...await fileParts(prjInput, "prj"));
+        const fields = {};
+        if (crsSelect.value) fields.crsPresetId = crsSelect.value;
+
+        let result;
+        if (bridged) {
+          result = await viewer.vectorImport.open({ files, fields });
+        } else {
+          const { sessionId, token } = credentials();
+          const form = new FormData();
+          for (const file of dataInput.files) form.append("file", file, file.name);
+          if (prjInput.files[0]) form.append("prj", prjInput.files[0], prjInput.files[0].name);
+          if (fields.crsPresetId) form.append("crsPresetId", fields.crsPresetId);
+          const response = await fetch(
+            `/api/vector-import?sessionId=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(token)}`,
+            { method: "POST", body: form },
+          );
+          if (!response.ok) throw new Error(await readError(response));
+          result = await response.json();
+          await viewer.scene.select(result.sceneId);
+          if (result.camera) {
+            await viewer.camera.flyTo(result.camera.lon, result.camera.lat, 0, result.camera.rangeM);
+          }
+        }
+
+        importId = result.importId;
+        btnExport.disabled = false;
+        btnClear.disabled = false;
+        setMessage(`已加载 ${result.fileName || ""} · ${result.featureCount} 要素 · ${result.crs || "未知坐标系"}`);
+      } catch (error) {
+        setMessage(error.message, true);
+      } finally {
+        btnLoad.disabled = false;
+      }
+    });
+
+    btnExport.addEventListener("click", async () => {
+      if (!importId) return;
+      try {
+        const [driver, ext] = (exportSelect.value || "ESRI Shapefile|.shp").split("|");
+        let buffer;
+        let filename = (document.getElementById("data-files").files[0]?.name || "export").replace(/\.[^.]+$/, "") + ".zip";
+        if (bridged) {
+          const exported = await viewer.vectorImport.exportZip({ importId, driver, ext });
+          buffer = exported.buffer;
+          if (exported.filename) filename = exported.filename;
+        } else {
+          const { sessionId, token } = credentials();
+          const params = new URLSearchParams({ sessionId, token, driver });
+          if (ext) params.set("ext", ext);
+          const response = await fetch(`/api/vector-import/${encodeURIComponent(importId)}/export?${params}`);
+          if (!response.ok) throw new Error(await readError(response));
+          buffer = await response.arrayBuffer();
+        }
+        const url = URL.createObjectURL(new Blob([buffer], { type: "application/zip" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        setMessage("导出完成");
+      } catch (error) {
+        setMessage(error.message, true);
+      }
+    });
+
+    btnClear.addEventListener("click", async () => {
+      if (!importId) return;
+      try {
+        if (bridged) {
+          await viewer.vectorImport.clear({ importId });
+        } else {
+          const { sessionId, token } = credentials();
+          const response = await fetch(`/api/vector-import/${encodeURIComponent(importId)}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId, token }),
+          });
+          if (!response.ok) throw new Error(await readError(response));
+          await viewer.scene.select(sceneId);
+        }
+        importId = null;
+        btnExport.disabled = true;
+        btnClear.disabled = true;
+        setMessage("已清空导入");
+      } catch (error) {
+        setMessage(error.message, true);
+      }
+    });
+  </script>
+</body>
+</html>

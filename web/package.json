@@ -1,0 +1,45 @@
+{
+  "name": "@geocloud/web",
+  "version": "0.3.0",
+  "license": "MIT",
+  "description": "GeoCloud 浏览器端开发包，通过 WebRTC 视频流与数据通道连接远端三维渲染服务。",
+  "keywords": [
+    "geocloud",
+    "cesium",
+    "3d-tiles",
+    "webrtc",
+    "cloud-rendering",
+    "gis"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && esbuild src/index.ts --bundle --format=esm --minify --outfile=dist/geocloud.bundle.js",
+    "prepublishOnly": "npm test",
+    "test": "npm run build && node --test test/sdk.test.mjs",
+    "test:browser": "node ../tests/browser/framework-smoke.cjs",
+    "test:viewer": "node ../tests/browser/viewer-smoke.cjs",
+    "test:atmosphere": "node ../tests/browser/atmosphere-smoke.cjs",
+    "screenshots": "node ../scripts/make_screenshots.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "1.62.1",
+    "typescript": "^5.6.3"
+  }
+}

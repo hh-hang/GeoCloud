@@ -1,0 +1,71 @@
+# 默认忽略根目录，只放行下列路径。
+/*
+
+!/.gitignore
+!/AGENTS.md
+!/README.md
+!/README.en.md
+!/LICENSE
+!/.github/
+!/CMakeLists.txt
+!/vcpkg.json
+!/include/
+!/src/
+!/docs/
+!/examples/
+!/scripts/
+!/web/
+!/tests/
+!/assets/
+!/third_party/
+!/licenses/
+
+# 构建与缓存
+**/build/
+**/build-*/
+**/logs/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/cmake-build-*/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/__pycache__/
+**/*.pyc
+**/node_modules/
+**/.DS_Store
+**/Thumbs.db
+
+# 编译产物
+*.obj
+*.o
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.tlog
+*.recipe
+*.lastbuildstate
+*.iobj
+*.ipdb
+*.cu.cache
+
+# 前端编译产物（仓库仅保留单文件 bundle 供示例零构建使用，其余产物在本地/发布时自动生成）
+/web/dist/*
+!/web/dist/geocloud.bundle.js
+
+# 本地依赖与密钥
+.local-deps/
+.env
+.env.*
+*.pem
+*.key
+secrets/
+/geocloud.local.env
+!/geocloud.local.env.example
+
+# 会话导入的临时矢量
+**/_imports/

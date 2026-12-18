@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 32 32">
+  <title>GeoCloud</title>
+  <defs>
+    <linearGradient id="ocean" x1="4" y1="3" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69e7db"/>
+      <stop offset="1" stop-color="#328bc6"/>
+    </linearGradient>
+    <clipPath id="globe">
+      <circle cx="12.8" cy="12.6" r="11.4"/>
+    </clipPath>
+  </defs>
+
+  <circle cx="12.8" cy="12.6" r="11.4" fill="url(#ocean)"/>
+  <g clip-path="url(#globe)" fill="none" stroke="#115778" stroke-width="1.65">
+    <g transform="rotate(-18 12.8 12.6)">
+      <ellipse cx="12.8" cy="12.6" rx="5.1" ry="11.4"/>
+      <path d="M.9 10.8Q12.8 15.7 24.7 10.8"/>
+    </g>
+  </g>
+
+  <rect x="8.5" y="15.2" width="23" height="15.8" rx="3.2" fill="#142a3a"/>
+  <rect x="10.2" y="16.9" width="19.6" height="5.25" rx="1.55" fill="#b6ecee"/>
+  <rect x="10.2" y="24.05" width="19.6" height="5.25" rx="1.55" fill="#66bedd"/>
+  <g fill="none" stroke="#183e51" stroke-width="1.65" stroke-linecap="round">
+    <path d="M13.3 19.55h6.1M13.3 26.7h6.1"/>
+  </g>
+  <g fill="#183e51">
+    <circle cx="26.7" cy="19.55" r="1.1"/>
+    <circle cx="26.7" cy="26.7" r="1.1"/>
+  </g>
+</svg>

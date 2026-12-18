@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全球地形 · GeoCloud</title>
+  <style>
+    body { margin: 0; background: #0b0b0b; }
+  </style>
+</head>
+<body>
+  <div id="map" style="height: 100vh"></div>
+  <script type="module">
+    import { Cartesian3, Viewer } from "/web/dist/geocloud.bundle.js?v=pixels";
+
+    const response = await fetch("/api/examples");
+    const catalog = response.ok ? await response.json() : null;
+    const example = catalog?.examples?.find(({ id }) => id === "terrain");
+
+    const viewer = new Viewer("map", { initialScene: "terrain" });
+    await viewer.init();
+
+    const camera = example?.camera;
+    if (camera) {
+      await viewer.camera.flyTo({
+        destination: Cartesian3.fromDegrees(camera.lon, camera.lat, camera.rangeM),
+      });
+    }
+  </script>
+</body>
+</html>

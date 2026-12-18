@@ -1,0 +1,23 @@
+# GeoCloud 本地同源反代配置（配合 Cloudflare Tunnel 等单端口公网隧道使用）
+# 将 HTTP (8080) 与双路 WebSocket 信令 (18081/18082) 聚合到 127.0.0.1:8082，
+# 并下发 X-GeoCloud-Signaling: same-origin 响应头，使浏览器自动通过 /ws/<port> 建立 WSS 信令。
+{
+	auto_https off
+	admin off
+}
+
+:8082 {
+	bind 127.0.0.1
+	encode zstd gzip
+	header /api/network X-GeoCloud-Signaling same-origin
+
+	handle_path /ws/18081* {
+		reverse_proxy 127.0.0.1:18081
+	}
+	handle_path /ws/18082* {
+		reverse_proxy 127.0.0.1:18082
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}

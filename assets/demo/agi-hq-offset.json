@@ -1,0 +1,33 @@
+{
+  "asset": {
+    "version": "1.0"
+  },
+  "extras": {
+    "heightOffsetM": -226,
+    "heightOffsetAnchor": [-75.5969319999612, 40.0389684212186]
+  },
+  "geometricError": 777.242383494478,
+  "root": {
+    "boundingVolume": {
+      "box": [
+        1216410.720481835,
+        -4736476.800191659,
+        4081488.855652667,
+        273.995171862,
+        70.365642042,
+        0,
+        -42.513795913,
+        165.543502192,
+        203.407926632,
+        3.879032112,
+        -15.104474846,
+        13.10352103
+      ]
+    },
+    "geometricError": 777.242383494478,
+    "refine": "REPLACE",
+    "content": {
+      "uri": "https://pelican-public.s3.amazonaws.com/3dtiles/agi-hq/tileset.json"
+    }
+  }
+}

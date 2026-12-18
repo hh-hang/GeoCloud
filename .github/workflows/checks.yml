@@ -1,0 +1,53 @@
+name: Framework checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  api-and-web:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: python -B scripts/generate_openapi.py --check
+      - run: python -B tests/geocloud_api_test.py
+      - run: python -B tests/geocloud_runtime_test.py
+      - run: npm ci --prefix web
+      - run: npm test --prefix web
+      - name: Check browser sources
+        run: |
+          $scripts = @(Get-ChildItem -LiteralPath examples/shared -Filter '*.js' -File)
+          foreach ($script in $scripts) {
+            node --check $script.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          foreach ($page in (Get-ChildItem -LiteralPath examples -Filter '*.html' -File)) {
+            $html = Get-Content -LiteralPath $page.FullName -Raw -Encoding UTF8
+            $modules = [regex]::Matches($html, '(?is)<script\b[^>]*\btype\s*=\s*["'']module["''][^>]*>(.*?)</script\s*>')
+            if (!$modules.Count) { throw "Missing module script: $($page.Name)" }
+            foreach ($module in $modules) {
+              $module.Groups[1].Value | node --input-type=module --check
+              if ($LASTEXITCODE -ne 0) { throw "Invalid module script: $($page.Name)" }
+            }
+          }
+      - name: Check PowerShell entry points
+        shell: pwsh
+        run: |
+          foreach ($file in (Get-ChildItem -LiteralPath scripts -Filter '*.ps1' -File)) {
+            $path = $file.FullName
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $path), [ref]$tokens, [ref]$errors)
+            if ($errors) { throw ($errors -join [Environment]::NewLine) }
+          }
+      - name: Check build workflows
+        shell: pwsh
+        run: .\tests\build_script_test.ps1
